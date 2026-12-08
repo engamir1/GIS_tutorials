@@ -1,0 +1,9 @@
+# Large GIS raster files (DEMs, flow grids)
+*.tif
+*.tfw
+*.aux.xml
+*.gpkg
+
+# Obsidian local workspace state
+GIS/.obsidian/workspace.json
+GIS/.obsidian/workspace-mobile.json

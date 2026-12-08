@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3 min-w-0">
+    <!-- Step Selector -->
+    <div class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-[var(--card-border)] text-xs">
+      <button onclick="setStep(0)" id="btn0" class="px-2.5 py-1.5 rounded border border-[var(--border)] font-medium transition">1. الارتفاعات (DEM)</button>
+      <button onclick="setStep(1)" id="btn1" class="px-2.5 py-1.5 rounded border border-[var(--border)] font-medium transition">2. اتجاه الجريان (D8)</button>
+      <button onclick="setStep(2)" id="btn2" class="px-2.5 py-1.5 rounded border border-[var(--border)] font-medium transition">3. تراكم الجريان</button>
+      <button onclick="setStep(3)" id="btn3" class="px-2.5 py-1.5 rounded border border-[var(--border)] font-medium transition">4. مجرى الوادي والمخرج</button>
+    </div>
+
+    <!-- Main Visual + Explanation -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+      <!-- 5x5 Raster Grid -->
+      <div class="sm:col-span-6 flex justify-center">
+        <div id="grid" class="grid grid-cols-5 gap-1 w-full max-w-[260px]" dir="ltr"></div>
+      </div>
+
+      <!-- Step Description -->
+      <div class="sm:col-span-6 p-3 rounded border border-[var(--card-border)] bg-[var(--card)] space-y-2 text-xs leading-relaxed">
+        <div id="stepTitle" class="text-sm font-bold text-[var(--foreground)]"></div>
+        <p id="stepDesc" class="text-[var(--muted-foreground)]"></p>
+        <div id="stepTip" class="p-2 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)]"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 5x5 Elevation DEM (meters) - valley runs down the middle column (col 2) toward bottom (row 4, col 2)
+    const dem = [
+      [145, 132, 120, 134, 148],
+      [138, 124, 112, 126, 140],
+      [130, 118, 105, 119, 133],
+      [122, 110,  98, 111, 125],
+      [115, 104,  90, 105, 118]
+    ];
+
+    // D8 Flow arrows pointing toward steepest neighbor
+    const arrows = [
+      ['↘', '↘', '↓', '↙', '↙'],
+      ['↘', '↘', '↓', '↙', '↙'],
+      ['↘', '↘', '↓', '↙', '↙'],
+      ['↘', '↘', '↓', '↙', '↙'],
+      ['→', '→', '●', '←', '←']
+    ];
+
+    // Flow Accumulation (number of upstream cells draining into each cell)
+    const acc = [
+      [0, 0,  0, 0, 0],
+      [0, 1,  3, 1, 0],
+      [0, 1,  8, 1, 0],
+      [0, 1, 13, 1, 0],
+      [0, 1, 24, 1, 0]
+    ];
+
+    const steps = [
+      {
+        title: '1. نموذج الارتفاعات الرقمية (DEM)',
+        desc: 'في QGIS، الخريطة عبارة عن شبكة مربعات (Raster). كل مربع (Pixel) يحمل رقماً يمثل ارتفاع الأرض عن سطح البحر بالمتر.',
+        tip: 'لاحظ أن العمود الأوسط هو الأقل ارتفاعاً (من 120m إلى 90m) — هذا هو بطن الوادي الطبيعي!'
+      },
+      {
+        title: '2. اتجاه الجريان (Flow Direction - D8)',
+        desc: 'يقارن البرنامج كل خلية بجيرانها الثمانية، ويوجه السهم نحو الخلية الأكثر انحداراً لأن الماء يتبع الجاذبية دائماً.',
+        tip: 'قبل هذه الخطوة ننفذ أداة Fill Sinks لإغلاق أي حفرة رقمية وهمية في الـ DEM.'
+      },
+      {
+        title: '3. تراكم الجريان (Flow Accumulation)',
+        desc: 'يحسب البرنامج لكل خلية: كم عدد الخلايا التي تصب ماءها فيها؟ الخلايا على قمم الجبال = 0، بينما تتضخم الأرقام في بطن الوادي.',
+        tip: 'عند أسفل العمود الأوسط وصل التراكم إلى 24 خلية (أي كل خلايا الحوض تصب هنا!).'
+      },
+      {
+        title: '4. استخراج مجرى الوادي والمخرج (Stream & Outlet)',
+        desc: 'نحدد عتبة (Threshold) مثلاً: أي خلية تراكمها ≥ 3 تُعتبر مجرى سيل (Stream)، والنقطة 90m هي المخرج (Outlet).',
+        tip: 'بهذه الخطوة يستطيع QGIS رسم حدود الحوض المائي (Watershed) وحساب مساحته وميله تلقائياً.'
+      }
+    ];
+
+    function setStep(idx) {
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById('btn' + i);
+        if (i === idx) {
+          b.className = 'px-2.5 py-1.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold transition';
+        } else {
+          b.className = 'px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition';
+        }
+      }
+
+      document.getElementById('stepTitle').textContent = steps[idx].title;
+      document.getElementById('stepDesc').textContent = steps[idx].desc;
+      document.getElementById('stepTip').textContent = '💡 ' + steps[idx].tip;
+
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement('div');
+          const elev = dem[r][c];
+          const a = acc[r][c];
+          const isOutlet = (r === 4 && c === 2);
+          const isStream = (a >= 3);
+
+          let bg = 'var(--card)';
+          let fg = 'var(--foreground)';
+          let border = 'var(--card-border)';
+          let text = '';
+
+          if (idx === 0) {
+            // Color intensity by elevation
+            const norm = (elev - 90) / (148 - 90);
+            const alpha = (0.12 + norm * 0.35).toFixed(2);
+            bg = `color-mix(in srgb, var(--chart-3) ${Math.round(norm * 55 + 10)}%, var(--card))`;
+            text = `${elev}m`;
+          } else if (idx === 1) {
+            bg = isOutlet ? 'var(--error)' : 'var(--card)';
+            fg = isOutlet ? 'var(--primary-foreground)' : 'var(--foreground)';
+            text = arrows[r][c];
+          } else if (idx === 2) {
+            if (isStream) {
+              bg = 'color-mix(in srgb, var(--chart-1) 30%, var(--card))';
+              border = 'var(--chart-1)';
+            }
+            text = `${a}`;
+          } else if (idx === 3) {
+            if (isOutlet) {
+              bg = 'var(--error)';
+              fg = 'var(--primary-foreground)';
+              border = 'var(--error)';
+              text = 'مخرج';
+            } else if (isStream) {
+              bg = 'var(--chart-1)';
+              fg = 'var(--primary-foreground)';
+              border = 'var(--chart-1)';
+              text = 'وادي';
+            } else {
+              bg = 'color-mix(in srgb, var(--chart-2) 15%, var(--card))';
+              text = 'حوض';
+            }
+          }
+
+          cell.className = 'aspect-square rounded flex items-center justify-center font-mono text-xs font-semibold border select-none transition';
+          cell.style.background = bg;
+          cell.style.color = fg;
+          cell.style.borderColor = border;
+          cell.textContent = text;
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    setStep(0);
+  </script>
+</body>
+</html>

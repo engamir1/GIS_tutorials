@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- Compact Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="playBtn" onclick="togglePlay()" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">إيقاف مؤقت</button>
+        <button onclick="resetSim()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">إعادة</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="modeTabuk" onclick="setMode('tabuk')" class="px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">وادي تبوك (Tlag=7.6 hr)</button>
+        <button id="modeFlash" onclick="setMode('flash')" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">وادي جبلي سريع (Tlag=2.0 hr)</button>
+      </div>
+    </div>
+
+    <!-- Animated SVG Scene + Synchronized Hydrograph -->
+    <div class="p-2.5 rounded border border-[var(--card-border)] bg-[var(--card)]">
+      <svg id="scene" viewBox="0 0 600 310" class="w-full h-auto overflow-visible">
+        <!-- TOP HALF: Wadi Slope Animation (y: 10..125) -->
+        <!-- Cloud -->
+        <g id="cloud" opacity="0.9">
+          <ellipse cx="145" cy="26" rx="34" ry="14" fill="var(--muted-foreground)" opacity="0.35" />
+          <ellipse cx="170" cy="22" rx="28" ry="15" fill="var(--muted-foreground)" opacity="0.45" />
+          <ellipse cx="122" cy="28" rx="22" ry="11" fill="var(--muted-foreground)" opacity="0.35" />
+          <text x="150" y="14" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">العاصفة المطرية</text>
+        </g>
+
+        <!-- Raindrops group -->
+        <g id="rainGroup"></g>
+
+        <!-- Mountain / Wadi Slope -->
+        <path d="M 40 48 L 190 68 L 370 98 L 545 112 L 545 122 L 40 122 Z" fill="var(--border)" opacity="0.45" />
+        <path d="M 40 48 L 190 68 L 370 98 L 545 112" fill="none" stroke="var(--muted-foreground)" stroke-width="2" />
+
+        <!-- Animated Flood Wave traveling down the wadi -->
+        <circle id="waveDot" cx="145" cy="62" r="8" fill="var(--chart-1)" opacity="0" />
+        <circle id="waveHalo" cx="145" cy="62" r="14" fill="var(--chart-1)" opacity="0" />
+
+        <!-- Farthest Droplet (represents Tc from farthest peak to outlet) -->
+        <circle id="tcDrop" cx="45" cy="48" r="5" fill="var(--success)" opacity="0" />
+        <text id="tcDropLabel" x="45" y="38" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="bold" opacity="0">أبعد قطرة (Tc)</text>
+
+        <!-- Outlet Marker -->
+        <line x1="535" y1="90" x2="535" y2="115" stroke="var(--error)" stroke-width="2" />
+        <circle cx="535" cy="112" r="4.5" fill="var(--error)" />
+        <text x="535" y="84" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="bold">المخرج (Outlet)</text>
+
+        <!-- Live Status Pill -->
+        <text id="statusText" x="300" y="26" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">t = 0.0 hr</text>
+
+        <!-- Divider -->
+        <line x1="20" y1="134" x2="580" y2="134" stroke="var(--card-border)" stroke-dasharray="4 4" />
+
+        <!-- BOTTOM HALF: Rainfall & Hydrograph Chart (y: 145..295) -->
+        <!-- Axes -->
+        <line x1="55" y1="150" x2="55" y2="275" stroke="var(--border)" stroke-width="1.2" />
+        <line x1="55" y1="275" x2="565" y2="275" stroke="var(--border)" stroke-width="1.2" />
+
+        <!-- Rainfall Hyetograph Bars (static background guide + live fill) -->
+        <g id="rainBars"></g>
+
+        <!-- Hydrograph Curve (live) -->
+        <polygon id="hydroArea" points="" fill="var(--chart-1)" opacity="0.18" />
+        <polyline id="hydroLine" points="" fill="none" stroke="var(--chart-1)" stroke-width="2.8" stroke-linejoin="round" />
+
+        <!-- T_lag Bracket (appears once peak is reached) -->
+        <g id="tlagBracket" opacity="0">
+          <line id="rainCenterLine" x1="150" y1="155" x2="150" y2="275" stroke="var(--chart-3)" stroke-dasharray="3 3" stroke-width="1.5" />
+          <line id="peakLine" x1="350" y1="155" x2="350" y2="275" stroke="var(--error)" stroke-dasharray="3 3" stroke-width="1.5" />
+          <line id="arrowLine" x1="150" y1="168" x2="350" y2="168" stroke="var(--foreground)" stroke-width="1.8" />
+          <circle id="peakDot" cx="350" cy="190" r="5" fill="var(--error)" />
+          <rect id="tlagBg" x="200" y="154" width="110" height="22" rx="4" fill="var(--background)" stroke="var(--border)" />
+          <text id="tlagLabel" x="255" y="169" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">Tlag = 7.6 hr</text>
+        </g>
+
+        <!-- T_c Bracket (appears once farthest droplet reaches outlet at tStart + Tc) -->
+        <g id="tcBracket" opacity="0">
+          <line id="tcStartLine" x1="87" y1="196" x2="87" y2="275" stroke="var(--success)" stroke-dasharray="3 3" stroke-width="1.5" />
+          <line id="tcEndLine" x1="355" y1="196" x2="355" y2="275" stroke="var(--success)" stroke-dasharray="3 3" stroke-width="1.5" />
+          <line id="tcArrowLine" x1="87" y1="202" x2="355" y2="202" stroke="var(--success)" stroke-width="2" />
+          <rect id="tcBg" x="165" y="191" width="120" height="21" rx="4" fill="var(--background)" stroke="var(--success)" />
+          <text id="tcLabel" x="225" y="205" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="bold">Tc = 12.6 hr</text>
+        </g>
+
+        <!-- Current Time Cursor -->
+        <line id="timeCursor" x1="55" y1="150" x2="55" y2="275" stroke="var(--primary)" stroke-width="1.5" opacity="0.7" />
+
+        <!-- Axis Labels -->
+        <text x="50" y="160" text-anchor="end" fill="var(--muted-foreground)" font-size="12">Q</text>
+        <text x="50" y="278" text-anchor="end" fill="var(--muted-foreground)" font-size="12">0</text>
+        <text x="55" y="294" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">0 hr</text>
+        <text x="310" y="294" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">12 hr</text>
+        <text x="565" y="294" text-anchor="end" fill="var(--muted-foreground)" font-size="12">24 hr (الزمن)</text>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    const modes = {
+      tabuk: { tRainCenter: 3.5, tLag: 7.6, tC: 12.6, qPeak: 0.72, label: 'Tlag = 7.6 hr (0.6 Tc)', tcLabel: 'Tc = 12.6 hr' },
+      flash: { tRainCenter: 3.5, tLag: 2.0, tC: 3.3, qPeak: 0.96, label: 'Tlag = 2.0 hr (سيل فجائي)', tcLabel: 'Tc = 3.3 hr' }
+    };
+
+    let currentMode = 'tabuk';
+    let playing = true;
+    let simT = 0; // 0 to 24 hr
+    const maxT = 24;
+
+    const padL = 55, padR = 565, yBase = 275, yTop = 158;
+    const xOf = t => padL + (t / maxT) * (padR - padL);
+    const yOf = qNorm => yBase - qNorm * (yBase - yTop);
+
+    // SCS-like smooth hydrograph shape
+    function qAt(t, m) {
+      const tStart = 1.5;
+      const tPeak = m.tRainCenter + m.tLag;
+      if (t <= tStart) return 0;
+      const u = (t - tStart) / (tPeak - tStart);
+      if (u <= 0) return 0;
+      // Gamma-like unit hydrograph: (u^3.5) * exp(3.5*(1-u))
+      const k = 3.5;
+      return m.qPeak * Math.pow(u, k) * Math.exp(k * (1 - u));
+    }
+
+    function setMode(name) {
+      currentMode = name;
+      document.getElementById('modeTabuk').className = name === 'tabuk'
+        ? 'px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+        : 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]';
+      document.getElementById('modeFlash').className = name === 'flash'
+        ? 'px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+        : 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]';
+      resetSim();
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      document.getElementById('playBtn').textContent = playing ? 'إيقاف مؤقت' : 'تشغيل';
+    }
+
+    function resetSim() {
+      simT = 0;
+      playing = true;
+      document.getElementById('playBtn').textContent = 'إيقاف مؤقت';
+    }
+
+    function render() {
+      const m = modes[currentMode];
+      const tPeak = m.tRainCenter + m.tLag;
+
+      // 1. Raindrops animation (active when t in [1.5, 5.5])
+      const rainGroup = document.getElementById('rainGroup');
+      if (simT >= 1.2 && simT <= 5.8) {
+        let drops = '';
+        for (let i = 0; i < 9; i++) {
+          const rx = 112 + i * 10;
+          const phase = ((simT * 25 + i * 17) % 34);
+          const ry = 36 + phase;
+          drops += `<line x1="${rx}" y1="${ry}" x2="${rx - 2}" y2="${ry + 7}" stroke="var(--chart-3)" stroke-width="1.8" opacity="0.85" />`;
+        }
+        rainGroup.innerHTML = drops;
+      } else {
+        rainGroup.innerHTML = '';
+      }
+
+      // 2. Flood wave dot traveling down the slope from rain centroid to outlet at tPeak
+      const waveDot = document.getElementById('waveDot');
+      const waveHalo = document.getElementById('waveHalo');
+      if (simT >= m.tRainCenter - 1.5 && simT <= tPeak + 3) {
+        const prog = Math.max(0, Math.min(1, (simT - (m.tRainCenter - 0.5)) / (m.tLag + 0.5)));
+        const wx = 145 + prog * (535 - 145);
+        const wy = 62 + prog * (112 - 62);
+        const r = 5 + qAt(simT, m) * 7;
+        waveDot.setAttribute('cx', wx);
+        waveDot.setAttribute('cy', wy);
+        waveDot.setAttribute('r', r);
+        waveDot.setAttribute('opacity', '0.95');
+        waveHalo.setAttribute('cx', wx);
+        waveHalo.setAttribute('cy', wy);
+        waveHalo.setAttribute('r', r + 6);
+        waveHalo.setAttribute('opacity', '0.25');
+      } else {
+        waveDot.setAttribute('opacity', '0');
+        waveHalo.setAttribute('opacity', '0');
+      }
+
+      // 2b. Farthest droplet traveling from peak (45,48) to outlet (535,112) over Tc
+      const tStart = 1.5;
+      const tEndTc = tStart + m.tC;
+      const tcDrop = document.getElementById('tcDrop');
+      const tcDropLabel = document.getElementById('tcDropLabel');
+      if (simT >= tStart && simT <= tEndTc + 1.5) {
+        const pTc = Math.max(0, Math.min(1, (simT - tStart) / m.tC));
+        const dx = 45 + pTc * (535 - 45);
+        const dy = 48 + pTc * (112 - 48);
+        tcDrop.setAttribute('cx', dx);
+        tcDrop.setAttribute('cy', dy);
+        tcDrop.setAttribute('opacity', '1');
+        tcDropLabel.setAttribute('x', Math.max(60, Math.min(510, dx)));
+        tcDropLabel.setAttribute('y', dy - 10);
+        tcDropLabel.setAttribute('opacity', '1');
+      } else {
+        tcDrop.setAttribute('opacity', '0');
+        tcDropLabel.setAttribute('opacity', '0');
+      }
+
+      // 3. Status text
+      let phaseMsg = 'بداية العاصفة...';
+      if (simT >= 1.5 && simT <= 5.5) phaseMsg = '🌧️ هطول المطر على الجبال';
+      else if (simT > 5.5 && simT < tPeak) phaseMsg = '🌊 السيل يجري في الوادي نحو المخرج...';
+      else if (Math.abs(simT - tPeak) <= 1.0) phaseMsg = '⚠️ وصول ذروة السيل (Qp) عند المخرج!';
+      else if (simT > tPeak + 1.0) phaseMsg = '📉 انحسار موجة السيل';
+      document.getElementById('statusText').textContent = `الزمن: ${simT.toFixed(1)} hr — ${phaseMsg}`;
+
+      // 4. Rain bars (Hyetograph)
+      const bars = [
+        { t: 2.0, h: 18 }, { t: 2.8, h: 32 }, { t: 3.5, h: 46 }, { t: 4.2, h: 28 }, { t: 5.0, h: 14 }
+      ];
+      let barsHtml = '';
+      for (const b of bars) {
+        const bx = xOf(b.t) - 6;
+        const active = simT >= b.t;
+        barsHtml += `<rect x="${bx}" y="${yBase - b.h}" width="12" height="${b.h}" rx="2" fill="var(--chart-3)" opacity="${active ? 0.75 : 0.15}" />`;
+      }
+      document.getElementById('rainBars').innerHTML = barsHtml;
+
+      // 5. Hydrograph polyline up to simT
+      const pts = [];
+      for (let t = 0; t <= simT; t += 0.25) {
+        pts.push(`${xOf(t).toFixed(1)},${yOf(qAt(t, m)).toFixed(1)}`);
+      }
+      pts.push(`${xOf(simT).toFixed(1)},${yOf(qAt(simT, m)).toFixed(1)}`);
+      document.getElementById('hydroLine').setAttribute('points', pts.join(' '));
+      document.getElementById('hydroArea').setAttribute('points', `${xOf(0)},${yBase} ${pts.join(' ')} ${xOf(simT).toFixed(1)},${yBase}`);
+
+      // 6. Time cursor
+      const cx = xOf(simT);
+      document.getElementById('timeCursor').setAttribute('x1', cx);
+      document.getElementById('timeCursor').setAttribute('x2', cx);
+
+      // 7. T_lag Bracket
+      const bracket = document.getElementById('tlagBracket');
+      if (simT >= tPeak) {
+        const x1 = xOf(m.tRainCenter);
+        const x2 = xOf(tPeak);
+        const mid = (x1 + x2) / 2;
+        document.getElementById('rainCenterLine').setAttribute('x1', x1);
+        document.getElementById('rainCenterLine').setAttribute('x2', x1);
+        document.getElementById('peakLine').setAttribute('x1', x2);
+        document.getElementById('peakLine').setAttribute('x2', x2);
+        document.getElementById('arrowLine').setAttribute('x1', x1);
+        document.getElementById('arrowLine').setAttribute('x2', x2);
+        document.getElementById('peakDot').setAttribute('cx', x2);
+        document.getElementById('peakDot').setAttribute('cy', yOf(m.qPeak));
+        document.getElementById('tlagBg').setAttribute('x', mid - 72);
+        document.getElementById('tlagBg').setAttribute('width', 144);
+        document.getElementById('tlagLabel').setAttribute('x', mid);
+        document.getElementById('tlagLabel').textContent = m.label;
+        bracket.setAttribute('opacity', '1');
+      } else {
+        bracket.setAttribute('opacity', '0');
+      }
+
+      // 8. T_c Bracket (appears once farthest droplet reaches outlet at tStart + Tc)
+      const tcBracket = document.getElementById('tcBracket');
+      if (simT >= tEndTc) {
+        const tx1 = xOf(tStart);
+        const tx2 = xOf(tEndTc);
+        const tmid = (tx1 + tx2) / 2;
+        document.getElementById('tcStartLine').setAttribute('x1', tx1);
+        document.getElementById('tcStartLine').setAttribute('x2', tx1);
+        document.getElementById('tcEndLine').setAttribute('x1', tx2);
+        document.getElementById('tcEndLine').setAttribute('x2', tx2);
+        document.getElementById('tcArrowLine').setAttribute('x1', tx1);
+        document.getElementById('tcArrowLine').setAttribute('x2', tx2);
+        document.getElementById('tcBg').setAttribute('x', tmid - 55);
+        document.getElementById('tcBg').setAttribute('width', 110);
+        document.getElementById('tcLabel').setAttribute('x', tmid);
+        document.getElementById('tcLabel').textContent = m.tcLabel;
+        tcBracket.setAttribute('opacity', '1');
+      } else {
+        tcBracket.setAttribute('opacity', '0');
+      }
+    }
+
+    function loop() {
+      if (playing) {
+        simT += 0.08;
+        if (simT > maxT) simT = 0;
+      }
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>

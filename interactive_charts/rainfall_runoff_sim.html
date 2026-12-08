@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3 min-w-0">
+    <!-- Controls Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-2.5 border-b border-[var(--card-border)] text-xs">
+      <label class="flex flex-col gap-1 min-w-0">
+        <div class="flex justify-between">
+          <span class="text-[var(--muted-foreground)]">عمق المطر (P)</span>
+          <span id="pVal" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">80 mm</span>
+        </div>
+        <input id="pSlider" type="range" min="20" max="200" step="5" value="80" class="w-full accent-[var(--primary)]" />
+      </label>
+
+      <label class="flex flex-col gap-1 min-w-0">
+        <div class="flex justify-between">
+          <span class="text-[var(--muted-foreground)]">رقم المنحنى (CN)</span>
+          <span id="cnVal" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">85</span>
+        </div>
+        <input id="cnSlider" type="range" min="45" max="98" step="1" value="85" class="w-full accent-[var(--primary)]" />
+      </label>
+
+      <label class="flex flex-col gap-1 min-w-0">
+        <div class="flex justify-between">
+          <span class="text-[var(--muted-foreground)]">زمن التركيز (Tc)</span>
+          <span id="tcVal" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">2.0 hr</span>
+        </div>
+        <input id="tcSlider" type="range" min="0.5" max="6.0" step="0.5" value="2.0" class="w-full accent-[var(--primary)]" />
+      </label>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+      <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="text-[var(--muted-foreground)]">عمق الجريان (Q)</div>
+        <div id="kpiQ" class="font-mono tabular-nums text-sm font-bold text-[var(--chart-1)] mt-0.5">43.6 mm</div>
+      </div>
+      <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="text-[var(--muted-foreground)]">حجم السيل (A=10 km²)</div>
+        <div id="kpiV" class="font-mono tabular-nums text-sm font-bold text-[var(--chart-2)] mt-0.5">435,600 m³</div>
+      </div>
+      <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="text-[var(--muted-foreground)]">ذروة التصرف (Qp)</div>
+        <div id="kpiQp" class="font-mono tabular-nums text-sm font-bold text-[var(--error)] mt-0.5">67.6 m³/s</div>
+      </div>
+      <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="text-[var(--muted-foreground)]">زمن الذروة (Tp)</div>
+        <div id="kpiTp" class="font-mono tabular-nums text-sm font-bold text-[var(--chart-3)] mt-0.5">1.34 hr</div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+      <!-- Water Balance Chart -->
+      <div class="sm:col-span-5 p-2.5 rounded border border-[var(--card-border)] bg-[var(--card)] flex flex-col justify-between min-w-0">
+        <div class="text-xs font-semibold mb-2">توزيع المطر: الفواقد مقابل السيل</div>
+        <svg id="barSvg" viewBox="0 0 220 175" class="w-full h-auto overflow-visible"></svg>
+      </div>
+
+      <!-- Hydrograph Chart -->
+      <div class="sm:col-span-7 p-2.5 rounded border border-[var(--card-border)] bg-[var(--card)] flex flex-col justify-between min-w-0">
+        <div class="text-xs font-semibold mb-2">منحنى السيل (SCS Hydrograph)</div>
+        <svg id="hydroSvg" viewBox="0 0 340 175" class="w-full h-auto overflow-visible"></svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const A = 10; // km^2
+    const pSlider = document.getElementById('pSlider');
+    const cnSlider = document.getElementById('cnSlider');
+    const tcSlider = document.getElementById('tcSlider');
+
+    function calc(P, CN, Tc) {
+      const S = (25400 / CN) - 254;
+      const Ia = 0.2 * S;
+      let Q = 0;
+      if (P > Ia) {
+        Q = Math.pow(P - Ia, 2) / (P + 0.8 * S);
+      }
+      const losses = P - Q;
+      const actualIa = Math.min(P, Ia);
+      const infil = Math.max(0, losses - actualIa);
+      const V = Q * A * 1000; // m^3
+      const Tp = 0.67 * Tc; // hr
+      const Tb = 2.67 * Tp; // hr
+      const Qp = Tp > 0 ? (0.208 * A * Q) / Tp : 0; // m^3/s
+      return { P, CN, Tc, S, Ia: actualIa, infil, Q, V, Tp, Tb, Qp };
+    }
+
+    function renderBar(d) {
+      const svg = document.getElementById('barSvg');
+      const maxH = 120;
+      const yBase = 140;
+      const scale = maxH / Math.max(d.P, 1);
+      const hIa = d.Ia * scale;
+      const hInfil = d.infil * scale;
+      const hQ = d.Q * scale;
+
+      const pctQ = d.P > 0 ? Math.round((d.Q / d.P) * 100) : 0;
+      const pctLoss = 100 - pctQ;
+
+      svg.innerHTML = `
+        <!-- Axis -->
+        <line x1="20" y1="${yBase}" x2="205" y2="${yBase}" stroke="var(--border)" stroke-width="1" />
+
+        <!-- Stacked Bar: Rainfall Breakdown -->
+        <rect x="35" y="${yBase - hQ}" width="46" height="${hQ}" fill="var(--chart-1)" rx="2" />
+        <rect x="35" y="${yBase - hQ - hInfil}" width="46" height="${hInfil}" fill="var(--chart-3)" />
+        <rect x="35" y="${yBase - hQ - hInfil - hIa}" width="46" height="${hIa}" fill="var(--muted-foreground)" opacity="0.55" rx="2" />
+
+        <text x="58" y="${yBase + 16}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">المطر (${d.P}mm)</text>
+
+        <!-- Legend -->
+        <g font-size="12" fill="var(--foreground)">
+          <rect x="102" y="28" width="10" height="10" rx="2" fill="var(--chart-1)" />
+          <text x="118" y="37" text-anchor="start">سيل: ${d.Q.toFixed(1)}mm (${pctQ}%)</text>
+
+          <rect x="102" y="56" width="10" height="10" rx="2" fill="var(--chart-3)" />
+          <text x="118" y="65" text-anchor="start">تسرب: ${d.infil.toFixed(1)}mm</text>
+
+          <rect x="102" y="84" width="10" height="10" rx="2" fill="var(--muted-foreground)" opacity="0.55" />
+          <text x="118" y="93" text-anchor="start">ابتدائي: ${d.Ia.toFixed(1)}mm</text>
+
+          <text x="102" y="124" text-anchor="start" fill="var(--muted-foreground)">إجمالي الفواقد: ${pctLoss}%</text>
+        </g>
+      `;
+    }
+
+    function renderHydro(d) {
+      const svg = document.getElementById('hydroSvg');
+      const padL = 42, padR = 16, padT = 18, padB = 30;
+      const W = 340 - padL - padR;
+      const H = 175 - padT - padB;
+
+      const maxT = Math.max(12, Math.ceil(d.Tb + 1));
+      const maxQ = Math.max(100, Math.ceil((d.Qp * 1.25) / 20) * 20);
+
+      const xOf = t => padL + (t / maxT) * W;
+      const yOf = q => padT + H - (q / maxQ) * H;
+
+      // Smooth-ish SCS curve points (dimensionless ratios)
+      const ratios = [
+        [0, 0], [0.2, 0.1], [0.4, 0.31], [0.6, 0.66], [0.8, 0.93],
+        [1.0, 1.0], [1.2, 0.93], [1.4, 0.78], [1.6, 0.56], [1.8, 0.39],
+        [2.0, 0.28], [2.4, 0.147], [2.8, 0.077], [3.2, 0.04], [3.8, 0.015], [4.5, 0]
+      ];
+
+      const pts = ratios
+        .map(([tr, qr]) => [tr * d.Tp, qr * d.Qp])
+        .filter(([t]) => t <= maxT);
+
+      const polyPts = pts.map(([t, q]) => `${xOf(t).toFixed(1)},${yOf(q).toFixed(1)}`).join(' ');
+      const areaPts = `${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} ${polyPts} ${xOf(pts[pts.length - 1][0]).toFixed(1)},${yOf(0).toFixed(1)}`;
+
+      const px = xOf(d.Tp);
+      const py = yOf(d.Qp);
+
+      svg.innerHTML = `
+        <!-- Grid lines -->
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + H}" stroke="var(--border)" stroke-width="1" />
+        <line x1="${padL}" y1="${padT + H}" x2="${padL + W}" y2="${padT + H}" stroke="var(--border)" stroke-width="1" />
+        <line x1="${padL}" y1="${padT + H / 2}" x2="${padL + W}" y2="${padT + H / 2}" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.5" />
+
+        <!-- Area under curve -->
+        <polygon points="${areaPts}" fill="var(--chart-1)" opacity="0.18" />
+        <!-- Curve -->
+        <polyline points="${polyPts}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round" />
+
+        <!-- Peak marker -->
+        ${d.Qp > 0.1 ? `
+          <line x1="${px}" y1="${py}" x2="${px}" y2="${yOf(0)}" stroke="var(--error)" stroke-dasharray="3 3" stroke-width="1.2" />
+          <circle cx="${px}" cy="${py}" r="4.5" fill="var(--error)" />
+          <text x="${Math.min(px + 8, padL + W - 75)}" y="${Math.max(py - 6, padT + 10)}" fill="var(--error)" font-size="12" font-weight="bold">Qp=${d.Qp.toFixed(1)}</text>
+        ` : ''}
+
+        <!-- Y labels -->
+        <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${maxQ}</text>
+        <text x="${padL - 6}" y="${padT + H / 2 + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${Math.round(maxQ / 2)}</text>
+        <text x="${padL - 6}" y="${padT + H + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">0</text>
+
+        <!-- X labels -->
+        <text x="${padL}" y="${padT + H + 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">0</text>
+        <text x="${padL + W / 2}" y="${padT + H + 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${(maxT / 2).toFixed(0)} hr</text>
+        <text x="${padL + W}" y="${padT + H + 18}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${maxT} hr (الزمن)</text>
+      `;
+    }
+
+    function update() {
+      const P = +pSlider.value;
+      const CN = +cnSlider.value;
+      const Tc = +tcSlider.value;
+
+      document.getElementById('pVal').textContent = `${P} mm`;
+      document.getElementById('cnVal').textContent = `${CN}`;
+      document.getElementById('tcVal').textContent = `${Tc.toFixed(1)} hr`;
+
+      const d = calc(P, CN, Tc);
+      document.getElementById('kpiQ').textContent = `${d.Q.toFixed(1)} mm`;
+      document.getElementById('kpiV').textContent = `${Math.round(d.V).toLocaleString('en-US')} m³`;
+      document.getElementById('kpiQp').textContent = `${d.Qp.toFixed(1)} m³/s`;
+      document.getElementById('kpiTp').textContent = `${d.Tp.toFixed(2)} hr`;
+
+      renderBar(d);
+      renderHydro(d);
+    }
+
+    pSlider.addEventListener('input', update);
+    cnSlider.addEventListener('input', update);
+    tcSlider.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
