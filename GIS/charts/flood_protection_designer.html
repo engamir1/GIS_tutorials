@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>:root{--background:#0f172a;--card:#1e293b;--card-border:#334155;--border:#475569;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--primary:#3b82f6;--primary-foreground:#ffffff;--chart-1:#38bdf8;--chart-2:#34d399;--chart-3:#fbbf24;--success:#22c55e;--error:#ef4444;}body{background:#0f172a !important;color:#f1f5f9 !important;font-family:Segoe UI,Tahoma,Arial,sans-serif;padding:20px !important;max-width:860px;margin:0 auto !important;}</style></head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- Mode Toggle + Target Q -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="tabCh" onclick="setTab('ch')" class="px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">1. تصميم قناة تحويل (Channel)</button>
+        <button id="tabCu" onclick="setTab('cu')" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">2. تصميم عبّارة صندوقية (Box Culvert)</button>
+      </div>
+      <span class="font-mono text-[var(--muted-foreground)]">التصرف التصميمي لتبوك (100yr): <strong class="text-[var(--foreground)]">508.4 m³/s</strong></span>
+    </div>
+
+    <!-- CHANNEL PANEL -->
+    <div id="panelCh" class="space-y-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <label class="flex flex-col gap-1">
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">عرض القاع (b)</span><span id="bVal" class="font-mono font-semibold">30 m</span></div>
+          <input id="bSl" type="range" min="10" max="60" step="2" value="30" class="w-full accent-[var(--primary)]" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">عمق المياه (y)</span><span id="yVal" class="font-mono font-semibold">2.5 m</span></div>
+          <input id="ySl" type="range" min="1.0" max="5.0" step="0.1" value="2.5" class="w-full accent-[var(--primary)]" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">الميل الطولي (S₀)</span><span id="sVal" class="font-mono font-semibold">0.004</span></div>
+          <input id="sSl" type="range" min="0.001" max="0.010" step="0.001" value="0.004" class="w-full accent-[var(--primary)]" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+        <div class="sm:col-span-7 p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+          <svg id="chSvg" viewBox="0 0 360 145" class="w-full h-auto overflow-visible"></svg>
+        </div>
+        <div class="sm:col-span-5 grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+            <div class="text-[var(--muted-foreground)]">قدرة القناة (Qcap)</div>
+            <div id="chQ" class="font-mono text-sm font-bold mt-0.5">—</div>
+          </div>
+          <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+            <div class="text-[var(--muted-foreground)]">السرعة (V)</div>
+            <div id="chV" class="font-mono text-sm font-bold mt-0.5">—</div>
+          </div>
+          <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+            <div class="text-[var(--muted-foreground)]">العمق الكلي (+1m)</div>
+            <div id="chH" class="font-mono text-sm font-bold mt-0.5">—</div>
+          </div>
+          <div id="chStatusBox" class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+            <div class="text-[var(--muted-foreground)]">حالة الأمان</div>
+            <div id="chStatus" class="text-sm font-bold mt-0.5">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CULVERT PANEL -->
+    <div id="panelCu" class="space-y-2.5 hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <label class="flex flex-col gap-1">
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">عدد الفتحات (N)</span><span id="nVal" class="font-mono font-semibold">10 فتحات</span></div>
+          <input id="nSl" type="range" min="2" max="16" step="1" value="10" class="w-full accent-[var(--primary)]" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">عرض الفتحة (B)</span><span id="cwVal" class="font-mono font-semibold">4.0 m</span></div>
+          <input id="cwSl" type="range" min="2.0" max="5.0" step="0.5" value="4.0" class="w-full accent-[var(--primary)]" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">ارتفاع الفتحة (H)</span><span id="chVal" class="font-mono font-semibold">3.0 m</span></div>
+          <input id="chSl" type="range" min="1.5" max="4.0" step="0.5" value="3.0" class="w-full accent-[var(--primary)]" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+        <div class="sm:col-span-7 p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+          <svg id="cuSvg" viewBox="0 0 360 145" class="w-full h-auto overflow-visible"></svg>
+        </div>
+        <div class="sm:col-span-5 grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+            <div class="text-[var(--muted-foreground)]">المساحة المائية</div>
+            <div id="cuA" class="font-mono text-sm font-bold mt-0.5">—</div>
+          </div>
+          <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+            <div class="text-[var(--muted-foreground)]">السرعة داخل الفتحة</div>
+            <div id="cuV" class="font-mono text-sm font-bold mt-0.5">—</div>
+          </div>
+          <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+            <div class="text-[var(--muted-foreground)]">العرض الكلي للعبّارة</div>
+            <div id="cuTotW" class="font-mono text-sm font-bold mt-0.5">—</div>
+          </div>
+          <div id="cuStatusBox" class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
+            <div class="text-[var(--muted-foreground)]">حالة التصميم</div>
+            <div id="cuStatus" class="text-sm font-bold mt-0.5">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const Q_DESIGN = 508.37; // Tabuk 100-yr from HEC-HMS 4.14
+    const z = 2.0, nManning = 0.015;
+
+    function setTab(t) {
+      document.getElementById('panelCh').classList.toggle('hidden', t !== 'ch');
+      document.getElementById('panelCu').classList.toggle('hidden', t !== 'cu');
+      document.getElementById('tabCh').className = t === 'ch'
+        ? 'px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+        : 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]';
+      document.getElementById('tabCu').className = t === 'cu'
+        ? 'px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+        : 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]';
+    }
+
+    function updateCh() {
+      const b = +document.getElementById('bSl').value;
+      const y = +document.getElementById('ySl').value;
+      const s0 = +document.getElementById('sSl').value;
+      document.getElementById('bVal').textContent = `${b} m`;
+      document.getElementById('yVal').textContent = `${y.toFixed(1)} m`;
+      document.getElementById('sVal').textContent = `${s0.toFixed(3)}`;
+
+      const A = (b + z * y) * y;
+      const P = b + 2 * y * Math.sqrt(1 + z * z);
+      const R = A / P;
+      const V = (1 / nManning) * Math.pow(R, 2 / 3) * Math.sqrt(s0);
+      const Q = A * V;
+      const safe = Q >= Q_DESIGN;
+
+      document.getElementById('chQ').textContent = `${Q.toFixed(1)} m³/s`;
+      document.getElementById('chQ').style.color = safe ? 'var(--success)' : 'var(--error)';
+      document.getElementById('chV').textContent = `${V.toFixed(2)} m/s`;
+      document.getElementById('chH').textContent = `${(y + 1.0).toFixed(1)} m`;
+      document.getElementById('chStatus').textContent = safe ? 'آمن ✅' : 'غير كافٍ ❌';
+      document.getElementById('chStatus').style.color = safe ? 'var(--success)' : 'var(--error)';
+
+      // Draw Trapezoidal Cross-Section
+      const cx = 180, yBot = 122;
+      const hTot = (y + 1.0) * 14;
+      const hWat = y * 14;
+      const halfB = Math.min(95, b * 2.1);
+      const topHalf = halfB + (y + 1.0) * 14;
+      const watHalf = halfB + y * 14;
+
+      document.getElementById('chSvg').innerHTML = `
+        <polygon points="${cx - watHalf},${yBot - hWat} ${cx + watHalf},${yBot - hWat} ${cx + halfB},${yBot} ${cx - halfB},${yBot}" fill="var(--chart-1)" opacity="0.32" />
+        <polyline points="${cx - topHalf - 16},${yBot - hTot} ${cx - topHalf},${yBot - hTot} ${cx - halfB},${yBot} ${cx + halfB},${yBot} ${cx + topHalf},${yBot - hTot} ${cx + topHalf + 16},${yBot - hTot}" fill="none" stroke="var(--foreground)" stroke-width="2.5" stroke-linejoin="round" />
+        <line x1="${cx - watHalf}" y1="${yBot - hWat}" x2="${cx + watHalf}" y2="${yBot - hWat}" stroke="var(--chart-1)" stroke-width="2" stroke-dasharray="4 3" />
+        <text x="${cx}" y="${yBot + 15}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">b = ${b} m (ميل جانبي 2:1 • خرسانة n=0.015)</text>
+        <text x="${cx}" y="${yBot - hWat / 2 + 4}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">y = ${y.toFixed(1)} m</text>
+        <text x="${cx + topHalf + 12}" y="${yBot - hTot + 14}" text-anchor="start" fill="var(--success)" font-size="12">خلوص 1m</text>
+      `;
+    }
+
+    function updateCu() {
+      const N = +document.getElementById('nSl').value;
+      const B = +document.getElementById('cwSl').value;
+      const H = +document.getElementById('chSl').value;
+      document.getElementById('nVal').textContent = `${N} فتحات`;
+      document.getElementById('cwVal').textContent = `${B.toFixed(1)} m`;
+      document.getElementById('chVal').textContent = `${H.toFixed(1)} m`;
+
+      // Effective flow height = 0.85 * H (keeping 15% air space / HW/D <= 1.2)
+      const A_eff = N * B * (H * 0.85);
+      const V = Q_DESIGN / A_eff;
+      const totW = N * B + (N + 1) * 0.35; // 0.35m wall thickness
+      const safe = V <= 4.5 && V >= 1.0;
+
+      document.getElementById('cuA').textContent = `${A_eff.toFixed(1)} m²`;
+      document.getElementById('cuV').textContent = `${V.toFixed(2)} m/s`;
+      document.getElementById('cuV').style.color = safe ? 'var(--success)' : 'var(--error)';
+      document.getElementById('cuTotW').textContent = `${totW.toFixed(1)} m`;
+      document.getElementById('cuStatus').textContent = V <= 4.5 ? 'ممتاز ✅' : 'سرعة عالية ❌';
+      document.getElementById('cuStatus').style.color = V <= 4.5 ? 'var(--success)' : 'var(--error)';
+
+      // Draw Box Culvert Cells under Road
+      const drawN = Math.min(N, 12);
+      const padX = 22, usableW = 316;
+      const cellW = (usableW - (drawN + 1) * 4) / drawN;
+      const boxH = Math.min(62, H * 16);
+      const yTop = 52;
+      let cells = '';
+      for (let i = 0; i < drawN; i++) {
+        const x = padX + 4 + i * (cellW + 4);
+        cells += `<rect x="${x}" y="${yTop}" width="${cellW}" height="${boxH}" fill="var(--background)" stroke="var(--foreground)" stroke-width="1.5" />`;
+        cells += `<rect x="${x + 1}" y="${yTop + boxH * 0.18}" width="${Math.max(2, cellW - 2)}" height="${boxH * 0.81}" fill="var(--chart-1)" opacity="0.45" />`;
+      }
+
+      document.getElementById('cuSvg').innerHTML = `
+        <rect x="14" y="24" width="332" height="14" rx="2" fill="var(--muted-foreground)" opacity="0.4" />
+        <text x="180" y="18" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">الطريق الأسفلتي (Highway Embankment)</text>
+        <rect x="18" y="${yTop - 8}" width="324" height="${boxH + 16}" rx="3" fill="var(--border)" opacity="0.55" />
+        ${cells}
+        <text x="180" y="${yTop + boxH + 26}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">${N} فتحات × (${B.toFixed(1)}m × ${H.toFixed(1)}m) — ${V <= 4.5 ? 'السرعة ضمن الحد المسموح ≤ 4.5 m/s' : 'زِد عدد الفتحات لتقليل السرعة!'}</text>
+      `;
+    }
+
+    ['bSl', 'ySl', 'sSl'].forEach(id => document.getElementById(id).addEventListener('input', updateCh));
+    ['nSl', 'cwSl', 'chSl'].forEach(id => document.getElementById(id).addEventListener('input', updateCu));
+    updateCh();
+    updateCu();
+  </script>
+</body>
+</html>
