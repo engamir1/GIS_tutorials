@@ -81,6 +81,59 @@ flowchart LR
 
 ---
 
-## 🔗 المصادر
+## 5. الدليل التفصيلي الكامل لمراحل العمل في `QGIS` (قبل وبعد `HEC-HMS` و `HEC-RAS`)
+
+```mermaid
+flowchart TD
+    Q1["(1) تجهيز DEM متري<br/>OpenTopography + Warp UTM 37N"] --> Q2["(2) استخراج الحوض والأودية<br/>r.fill.dir + r.watershed + r.water.outlet"]
+    Q2 --> Q3["(3) حساب أرقام HEC-HMS<br/>Area + Zonal Stats + Tc & Tlag"]
+    Q3 --> Q4["(4) تجهيز ملفات HEC-RAS و Civil 3D<br/>GeoTIFF + 3D Contours DXF"]
+    Q4 --> Q5["(5) ما بعد HEC-RAS<br/>استيراد Depth & Velocity وتصنيف الخطورة"]
+    Q5 --> Q6["(6) الإخراج النهائي للتقرير<br/>Print Layout + مفتاح الألوان + PDF"]
+```
+
+### المرحلة (1): تجهيز الـ `DEM` المتري (قبل `HEC-HMS` و `HEC-RAS`)
+1. افتح `QGIS` ← أضف خلفية `OpenStreetMap` أو `Google Satellite` من لوحة `Browser → XYZ Tiles`.
+2. `Raster → OpenTopography DEM Downloader` ← اختر `COP30` + `Use Current Map Canvas Extent` ← احفظه (`Export → Save As...`) باسم `tabuk_dem_raw.tif`.
+3. `Raster → Projections → Warp (Reproject)` ← `Target CRS: EPSG:32637` + `Resampling: Bilinear` ← `tabuk_dem_utm37n.tif`.
+4. وحد `Project CRS` (أسفل يمين `QGIS`) إلى **`EPSG:32637`**.
+
+### المرحلة (2): استخراج الأودية وحدود الحوض المائي
+1. `Processing Toolbox` (`Ctrl+Alt+T`) ← **`r.fill.dir`** ← المدخل `tabuk_dem_utm37n.tif` ← المخرج `tabuk_filled.tif`.
+2. **`r.watershed`** ← المدخل `tabuk_filled.tif` ← `Threshold = 2000` ← فعّل `-s (D8)` ← احفظ `Drainage direction` (`tabuk_flow_dir.tif`) و `Stream segments` (`tabuk_streams.tif`).
+3. **`r.water.outlet`** ← المدخل `tabuk_flow_dir.tif` ← انقر فوق بكسل من مجرى الوادي ← المخرج `tabuk_basin_v2.tif`.
+4. **`r.to.vect`** ← `Feature type: area` ← المخرج `tabuk_basin.gpkg`.
+
+### المرحلة (3): حساب الخصائص الهيدرولوجية (`A, H, L, S, Tc, CN`) لإدخالها في `HEC-HMS`
+1. **المساحة ($A$):** كليك يمين على `tabuk_basin.gpkg` ← `Open Attribute Table` ← افتح **`Field Calculator`** ← أنشئ حقلاً جديداً `Area_km2` بالمعادلة: `$area / 1000000`.
+2. **المناسيب ($H_{min}, H_{max}, H_{mean}$):** من `Processing Toolbox` ابحث عن **`Zonal Statistics`** ← طبقة المضلع `tabuk_basin.gpkg` وطبقة الارتفاعات `tabuk_filled.tif` ← اختر `Min, Max, Mean` ← `Run`.
+3. **طول المجرى ($L$) والميل ($S$):** استخدم أداة القياس (`Measure Line`) على مجرى الوادي الرئيسي (أو حوّل `tabuk_streams.tif` لخطوط عبر `r.to.vect (line)` واقطعها بحدود الحوض عبر `Clip`) ← احسب $S = (H_{max} - H_{min}) / L$ ثم $T_c$ (كيربيتش) و $T_{lag} = 0.6 T_c$.
+4. **تقدير `CN`:** أضف طبقة التربة واستخدامات الأراضي (أو افحص صورة القمر الصناعي `Google Satellite` داخل حدود الحوض) واختر قيمة `CN` المناسبة (`80` لأودية تبوك الصحراوية/الصخرية).
+
+### المرحلة (4): تصدير الملفات الهندسية إلى `HEC-RAS` و `AutoCAD / Civil 3D`
+1. **إلى `HEC-RAS`:** الملف `tabuk_filled.tif` جاهز مباشرة لإنشاء الـ `Terrain` داخل `RAS Mapper`.
+2. **إلى `AutoCAD / Civil 3D` (خطوط الكنتور ثلاثية الأبعاد):**
+   - `Raster → Extraction → Contour` ← المدخل `tabuk_filled.tif` ← `Interval = 50 m` ← فعّل `Produce 3D vector` ← احفظه بصيغة `.dxf` (`tabuk_contours_50m_3d.dxf`).
+
+### المرحلة (5): استيراد نتائج `HEC-RAS` وبناء خريطة الخطورة (`Flood Hazard Map`)
+1. اسحب ملفات النتائج المصدّرة من `HEC-RAS` (`Tabuk_MaxDepth_100yr.tif` و `Tabuk_MaxVelocity_100yr.tif`) وأفلتها داخل `QGIS`.
+2. **حساب خريطة الخطورة ($D \times V$):** من القائمة العلوية `Raster → Raster Calculator`:
+   - اكتب المعادلة: `"Tabuk_MaxDepth_100yr@1" * "Tabuk_MaxVelocity_100yr@1"` ← احفظها باسم `Tabuk_Hazard_100yr.tif`.
+3. **تصنيف الألوان (`Symbology`):** دبل كليك على `Tabuk_Hazard_100yr.tif` ← `Singleband pseudocolor` ← `Discrete`:
+   - `0 – 0.5`: أخضر (آمن) | `0.5 – 1.5`: أصفر (متوسط) | `> 1.5`: أحمر (خطر مرتفع).
+4. **تحديد المباني والطرق المهددة:** أضف طبقة الطرق/المباني فوق خريطة الغمر، أو استخدم `Vector → Geoprocessing Tools → Intersection` بين حدود الغمر وطبقة المباني لحصر العقارات المهددة بالعدد!
+
+### المرحلة (6): الإخراج النهائي ولوحة التقرير الهندسي (`Print Layout`)
+1. اضغط **`Ctrl + P`** (`Project → New Print Layout`) ← سمِّ اللوحة `Tabuk_Flood_Hazard_Map`.
+2. أضف العناصر الهندسية الرسمية من الشريط الجانبي:
+   - **`Add Map`** (خريطة الغمر والخطورة فوق القمر الصناعي).
+   - **`Add Legend`** (مفتاح الألوان والأعماق).
+   - **`Add Scale Bar`** (مقياس الرسم المتري) + **`Add North Arrow`** (اتجاه الشمال).
+   - **`Add Label`** (عنوان اللوحة + جدول أرقام الحوض: $A = 926.19\text{ km}^2$، $Q_{100} = 508.37\text{ m}^3/\text{s}$).
+3. `Layout → Export as PDF` (أو `Export as Image` بدقة `300 DPI`) لإرفاقها مباشرة في التقرير الهندسي النهائي!
+
+---
+
+## 🔗 المصادر والأدوات التفاعلية
 - توثيق `GRASS GIS` (`r.fill.dir`, `r.watershed`, `r.water.outlet`): https://grass.osgeo.org/grass-stable/manuals/
-- المحاكي التفاعلي المرفق: `d:\dev\GIS\interactive_charts\dem_watershed_sim.html`.
+- 🗺️ [فتح محاكي تحويل الـ DEM إلى أودية وحوض مائي](file:///d:/dev/GIS/interactive_charts/dem_watershed_sim.html)

@@ -1,8 +1,17 @@
-# Large GIS raster files (DEMs, flow grids)
+# Large GIS raster & CAD files
 *.tif
 *.tfw
 *.aux.xml
 *.gpkg
+*.dxf
+
+# Downloaded installers & portable software binaries
+software/
+
+# Large binary HEC-HMS / HEC-RAS output databases
+*.dss
+*.sqlite
+*.hdf
 
 # Obsidian local workspace state
 GIS/.obsidian/workspace.json

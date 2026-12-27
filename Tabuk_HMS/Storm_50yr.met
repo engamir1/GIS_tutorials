@@ -1,0 +1,32 @@
+Meteorology: Storm_50yr
+     Last Modified Date: 27 December 2026
+     Last Modified Time: 10:20:00
+     Version: 4.14
+     Unit System: Metric
+     Set Missing Data to Default: No
+     Precipitation Method: Hypothetical Storm
+     Air Temperature Method: None
+     Atmospheric Pressure Method: None
+     Dew Point Method: None
+     Wind Speed Method: None
+     Shortwave Radiation Method: None
+     Longwave Radiation Method: None
+     Snowmelt Method: None
+     Evapotranspiration Method: No Evapotranspiration
+     Use Basin Model: Tabuk_Basin
+End:
+
+Precip Method Parameters: Hypothetical Storm
+     Last Modified Date: 27 December 2026
+     Last Modified Time: 10:20:00
+     Precipitation Method: Point Depth
+     Storm Depth: 55.0
+     Storm Type: SCS Type II
+     Depth-Area Reduction Method: No Reduction
+     Uniform Depth: Yes
+End:
+
+Subbasin: Tabuk_Wadi
+     Last Modified Date: 27 December 2026
+     Last Modified Time: 10:20:00
+End:

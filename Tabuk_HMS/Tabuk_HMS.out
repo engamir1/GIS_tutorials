@@ -1,0 +1,5 @@
+10:31:49.884      -----DSS---zopen   Existing file opened,  File: D:\dev\GIS\Tabuk_HMS\Tabuk_HMS.dss
+10:31:49.884                         Handle 4;  Process: 35436;  DSS Versions - Software: 7-IU, File:  7-IU
+10:31:49.884                         Single-user advisory access mode
+10:34:13.205      -----DSS---zclose  Handle 4;  Process: 35436;  File: D:\dev\GIS\Tabuk_HMS\Tabuk_HMS.dss
+10:34:43.784      -----DSS---zclose  Handle 4;  Process: 35436;  File: D:\dev\GIS\Tabuk_HMS\Tabuk_HMS.dss

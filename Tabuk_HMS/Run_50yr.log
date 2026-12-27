@@ -1,0 +1,9 @@
+NOTE 15301:  Began computing simulation run "Run_50yr" at time 27Dec2026, 10:20:28.
+NOTE 10181:  Opened control specifications "Run_72hr" at time 27Dec2026, 10:20:28.
+NOTE 20364:  Found no parameter problems in meteorologic model "Storm_50yr".
+NOTE 40049:  Found no parameter problems in basin model "Tabuk_Basin".
+NOTE 23414:  Hypothetical storm depth for subbasin Tabuk_Wadi: 55 MM.
+NOTE 23409:  Area-reduced hypothetical storm depth: 55 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "Tabuk_Wadi" is 1.0000 mm.
+NOTE 15302:  Finished computing simulation run "Run_50yr" at time 27Dec2026, 10:20:28.
+NOTE 15312:  The total runtime for this simulation is 00:00.

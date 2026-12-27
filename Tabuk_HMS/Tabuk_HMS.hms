@@ -1,0 +1,34 @@
+Project: Tabuk_HMS
+     Description: Comprehensive Flood Study for Tabuk Watershed (926.19 km2)
+     Version: 4.14
+     Filepath Separator: \
+     DSS File Name: Tabuk_HMS.dss
+     Time Zone ID: Asia/Riyadh
+End:
+
+Precipitation: Storm_100yr
+     Filename: Storm_100yr.met
+     Description: 100-Year 24-Hour SCS Type II Storm (68 mm)
+     Last Modified Date: 27 December 2026
+     Last Modified Time: 10:20:00
+End:
+
+Precipitation: Storm_50yr
+     Filename: Storm_50yr.met
+     Description: 50-Year 24-Hour SCS Type II Storm (55 mm)
+     Last Modified Date: 27 December 2026
+     Last Modified Time: 10:20:00
+End:
+
+Basin: Tabuk_Basin
+     Filename: Tabuk_Basin.basin
+     Description: Tabuk Main Watershed extracted from Copernicus 30m DEM (QGIS)
+     Last Modified Date: 27 December 2026
+     Last Modified Time: 10:20:00
+End:
+
+Control: Run_72hr
+     FileName: Run_72hr.control
+     Description: 
+End:
+

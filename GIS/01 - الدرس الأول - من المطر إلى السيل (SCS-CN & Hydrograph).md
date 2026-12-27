@@ -62,7 +62,8 @@ flowchart LR
 
 ---
 
-## 🔗 المصادر
+## 🔗 المصادر والأدوات التفاعلية
 - USDA NRCS — *Urban Hydrology for Small Watersheds (TR-55)*.
 - Kirpich, Z.P. (1940) — *Time of Concentration of Small Agricultural Watersheds*.
-- المحاكي التفاعلي المرفق في مجلد المشروع: `d:\dev\GIS\interactive_charts\rainfall_runoff_sim.html`.
+- 📊 [فتح محاكي تحوّل المطر إلى سيل SCS-CN والهيدروجراف](file:///d:/dev/GIS/interactive_charts/rainfall_runoff_sim.html)
+- ⏱️ [فتح الرسم المتحرك لزمن التركيز Tc وزمن التأخير Tlag](file:///d:/dev/GIS/interactive_charts/tlag_animation.html)
