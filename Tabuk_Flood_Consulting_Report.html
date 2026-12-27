@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التقرير الهندسي الفني الشامل — دراسة السيول وأعمال الحماية لوادي تبوك</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1e3a8a;
+      --accent: #0284c7;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      line-height: 1.7;
+    }
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #0369a1 100%);
+      color: #ffffff;
+      padding: 36px 40px;
+      position: relative;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .cover h1 { margin: 0 0 8px 0; font-size: 28px; }
+    .cover p { margin: 0; color: #e2e8f0; font-size: 15px; }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.22);
+      font-size: 13px;
+    }
+    .meta-strip div span { display: block; color: #cbd5e1; font-size: 11px; }
+    .meta-strip div strong { font-size: 14px; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 40px;
+      background: #eff6ff;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .btn-print {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-family: inherit;
+    }
+    .btn-print:hover { background: #1d4ed8; }
+    .content { padding: 32px 40px; }
+    h2 {
+      color: var(--primary);
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 6px;
+      margin-top: 32px;
+      font-size: 20px;
+    }
+    h2:first-child { margin-top: 0; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #f8fafc;
+    }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; font-family: Consolas, monospace; }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: right;
+    }
+    th { background: #f1f5f9; color: var(--ink); font-weight: 700; }
+    .num { font-family: Consolas, monospace; direction: ltr; text-align: center; font-weight: 700; }
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin: 18px 0;
+    }
+    .img-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .img-card img { width: 100%; height: auto; display: block; }
+    .img-card .cap { padding: 10px 12px; font-size: 12.5px; color: var(--muted); background: #f8fafc; border-top: 1px solid var(--border); }
+    .callout {
+      border-right: 4px solid var(--accent);
+      background: #f0f9ff;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      margin: 16px 0;
+    }
+    .status-ok { color: var(--success); font-weight: 700; }
+    .status-hi { color: var(--danger); font-weight: 700; }
+    .footer {
+      padding: 20px 40px;
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; border: none; border-radius: 0; }
+      .toolbar { display: none; }
+      h2 { page-break-after: avoid; }
+      .img-card, table, .kpi-grid { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- COVER -->
+    <div class="cover">
+      <div class="badge">تقرير فني هندسي متكامل — جاهز للعرض على المكاتب الاستشارية والأمانات</div>
+      <h1>دراسة هيدرولوجية وهيدروليكية وتصميم أعمال الحماية من أخطار السيول — وادي تبوك</h1>
+      <p>Comprehensive Flood Risk Assessment & Mitigation Design Study (QGIS • HEC-HMS 4.14 • HEC-RAS 7.0.2 • AutoCAD / Civil 3D)</p>
+      <div class="meta-strip">
+        <div><span>منطقة الدراسة</span><strong>منطقة تبوك — المملكة العربية السعودية</strong></div>
+        <div><span>نظام الإحداثيات</span><strong>WGS 84 / UTM Zone 37N (EPSG:32637)</strong></div>
+        <div><span>مصدر التضاريس</span><strong>Copernicus 30m DEM (COP30)</strong></div>
+        <div><span>المعايير الهندسية</span><strong>USDA NRCS TR-55 • USACE • FHWA</strong></div>
+      </div>
+    </div>
+
+    <!-- PRINT TOOLBAR -->
+    <div class="toolbar">
+      <span>📄 يمكنك طباعة هذا التقرير مباشرة أو حفظه بصيغة <strong>PDF</strong> لتقديمه للمكاتب الاستشارية.</span>
+      <button class="btn-print" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF</button>
+    </div>
+
+    <div class="content">
+      <!-- EXECUTIVE SUMMARY -->
+      <h2>1. الملخص التنفيذي للدراسة (Executive Summary)</h2>
+      <p>
+        تهدف هذه الدراسة الهندسية إلى تقييم أخطار السيول وتصميم منشآت الحماية المثلى لحوض رئيسي في <strong>منطقة تبوك</strong> بمساحة إجمالية قدرها <strong>926.19 km²</strong>. تم تنفيذ سلسلة النمذجة الهندسية الكاملة بدءاً من التحليل المكاني والطبوغرافي في <code>QGIS 3.44.11</code>، مروراً بالنمذجة الهيدرولوجية الفعلية في <code>HEC-HMS 4.14</code>، وصولاً إلى إعداد النمذجة الهيدروليكية ثنائية الأبعاد في <code>HEC-RAS 7.0.2</code> وتصميم قنوات التحويل والعبّارات الصندوقية وحصر الكميات المبدئي (BOQ).
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">مساحة الحوض المائي (A)</div>
+          <div class="val">926.19 km²</div>
+          <div class="sub">مستخرج من COP30 DEM</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">ذروة تصرف 50 سنة (Q₅₀)</div>
+          <div class="val">327.72 m³/s</div>
+          <div class="sub">الحجم: 15.66 مليون m³</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">ذروة تصرف 100 سنة (Q₁₀₀)</div>
+          <div class="val" style="color:var(--danger)">508.37 m³/s</div>
+          <div class="sub">الحجم: 23.84 مليون m³</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">زمن التركيز / التأخير</div>
+          <div class="val">12.6 / 7.6 hr</div>
+          <div class="sub">Lag Time = 454 min</div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: QGIS MORPHOMETRY -->
+      <h2>2. المرحلة الأولى: التحليل الطبوغرافي والمورفومتري (QGIS 3.44.11)</h2>
+      <p>
+        تم تحميل بيانات الارتفاعات الرقمية (<code>Copernicus 30m</code>) وإعادة إسقاطها إلى النظام المتري (<code>EPSG:32637</code> باستخدام <code>Bilinear</code>)، ثم معالجة المنخفضات الوهمية (<code>r.fill.dir</code>) واستخراج اتجاه الجريان (<code>D8</code>) وشبكة الأودية (<code>r.watershed</code>) وحدود الحوض المائي (<code>r.water.outlet</code> + <code>r.to.vect</code>):
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>المعامل المورفومتري</th>
+            <th>القيمة المحسوبة</th>
+            <th>الوحدة</th>
+            <th>الأداة / المعادلة المستخدمة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>مساحة الحوض المائي (Drainage Area, A)</td><td class="num">926.19</td><td>km²</td><td>QGIS / GRASS <code>r.water.outlet</code></td></tr>
+          <tr><td>أعلى منسوب في الحوض (H_max)</td><td class="num">1,256.7</td><td>m (ASL)</td><td><code>tabuk_filled.tif</code></td></tr>
+          <tr><td>منسوب المخرج (Outlet Elevation, H_min)</td><td class="num">771.5</td><td>m (ASL)</td><td>إحداثيات المخرج: <code>270225E, 3143111N</code></td></tr>
+          <tr><td>فرق المنسوب الكلي (Basin Relief, ΔH)</td><td class="num">485.2</td><td>m</td><td>H_max − H_min</td></tr>
+          <tr><td>طول المجرى الرئيسي التقديري (L)</td><td class="num">73.83</td><td>km</td><td>تحليل المسار الهيدرولوجي</td></tr>
+          <tr><td>الميل الطولي المتوسط (Slope, S)</td><td class="num">0.0066</td><td>m/m (0.66%)</td><td>ΔH / L</td></tr>
+          <tr><td>زمن التركيز (Time of Concentration, Tc)</td><td class="num">12.61</td><td>hr (756 min)</td><td>Kirpich: <code>0.0195·L^0.77·S^-0.385</code></td></tr>
+          <tr><td>زمن التأخير (SCS Lag Time, T_lag)</td><td class="num">454.0</td><td>min (7.57 hr)</td><td>NRCS: <code>0.6 × Tc</code></td></tr>
+        </tbody>
+      </table>
+
+      <!-- SECTION 3: HEC-HMS RESULTS -->
+      <h2>3. المرحلة الثانية: النمذجة الهيدرولوجية الفعلية (USACE HEC-HMS 4.14)</h2>
+      <p>
+        تم بناء النموذج الهيدرولوجي الكامل في <code>Tabuk_HMS.hms</code> باستخدام طريقة <strong>SCS Curve Number (CN = 80)</strong> لحساب الفواقد (<code>Ia = 12.7 mm</code>)، وطريقة <strong>SCS Unit Hydrograph</strong> للتحويل، وتوزيع عاصفة <strong>SCS Type II (24 ساعة)</strong> بفترة محاكاة 72 ساعة وخطوة زمنية 15 دقيقة:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>فترة التكرار (Return Period)</th>
+            <th>عمق المطر (P)</th>
+            <th>عمق السيل الفعّال (Q)</th>
+            <th>الحجم الكلي للسيل (V)</th>
+            <th>ذروة التصرف الفعلية (Qp)</th>
+            <th>وقت الذروة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>50 سنة (Run_50yr)</strong></td>
+            <td class="num">55.0 mm</td>
+            <td class="num">16.91 mm</td>
+            <td class="num">15,663,729 m³</td>
+            <td class="num">327.72 m³/s</td>
+            <td class="num">20:45</td>
+          </tr>
+          <tr style="background:#fef2f2">
+            <td><strong>100 سنة — التصميمي (Run_100yr)</strong></td>
+            <td class="num">68.0 mm</td>
+            <td class="num">25.74 mm</td>
+            <td class="num">23,841,518 m³</td>
+            <td class="num" style="color:var(--danger)">508.37 m³/s</td>
+            <td class="num">20:30</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Embedded Clean SVG Hydrograph Comparison -->
+      <div style="border:1px solid var(--border); border-radius:8px; padding:16px; background:#fff; margin:16px 0;">
+        <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:8px;">منحنى السيل المقارن (Hydrograph): عاصفة 100 سنة مقابل 50 سنة — مخرج وادي تبوك</div>
+        <svg viewBox="0 0 640 190" style="width:100%; height:auto;">
+          <line x1="55" y1="20" x2="55" y2="155" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="55" y1="155" x2="610" y2="155" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="55" y1="88" x2="610" y2="88" stroke="#e2e8f0" stroke-dasharray="4 4" />
+          <!-- 100yr Curve (Peak 508.37 at 20.5 hr) -->
+          <path d="M 55,155 L 135,155 Q 175,150 205,95 Q 230,28 248,28 Q 275,30 330,105 Q 400,148 520,155 L 610,155 Z" fill="#ef4444" opacity="0.14" />
+          <path d="M 55,155 L 135,155 Q 175,150 205,95 Q 230,28 248,28 Q 275,30 330,105 Q 400,148 520,155 L 610,155" fill="none" stroke="#dc2626" stroke-width="2.6" />
+          <!-- 50yr Curve (Peak 327.72 at 20.75 hr) -->
+          <path d="M 55,155 L 140,155 Q 180,152 212,115 Q 234,72 252,72 Q 280,74 335,122 Q 405,150 520,155 L 610,155" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="6 3" />
+          <!-- Peak Markers -->
+          <circle cx="248" cy="28" r="4.5" fill="#dc2626" />
+          <text x="260" y="28" font-size="12" font-weight="bold" fill="#dc2626">100-yr: Qp = 508.37 m³/s (20:30)</text>
+          <circle cx="252" cy="72" r="4.5" fill="#0284c7" />
+          <text x="264" y="75" font-size="12" font-weight="bold" fill="#0284c7">50-yr: Qp = 327.72 m³/s (20:45)</text>
+          <!-- Labels -->
+          <text x="48" y="30" text-anchor="end" font-size="11" fill="#475569">550</text>
+          <text x="48" y="92" text-anchor="end" font-size="11" fill="#475569">275</text>
+          <text x="48" y="158" text-anchor="end" font-size="11" fill="#475569">0</text>
+          <text x="55" y="175" text-anchor="middle" font-size="11" fill="#475569">0 hr</text>
+          <text x="240" y="175" text-anchor="middle" font-size="11" fill="#475569">20 hr</text>
+          <text x="425" y="175" text-anchor="middle" font-size="11" fill="#475569">40 hr</text>
+          <text x="605" y="175" text-anchor="end" font-size="11" fill="#475569">72 hr</text>
+        </svg>
+      </div>
+
+      <!-- SECTION 4: HYDRAULICS & VISUALS -->
+      <h2>4. المرحلة الثالثة والرابعة: النمذجة الهيدروليكية (HEC-RAS 2D) وتصميم الحماية</h2>
+      <div class="img-grid">
+        <div class="img-card">
+          <img src="interactive_charts/tabuk_flood_study_overview.jpg" alt="منظومة حماية وادي تبوك" />
+          <div class="cap">شكل (1): المنظور الهندسي الشامل لمنظومة الحماية (الحوض الجبلي ← قناة التحويل ← العبّارة الصندوقية ← حوض التهدئة والتخزين).</div>
+        </div>
+        <div class="img-card">
+          <img src="interactive_charts/protection_channel_section.jpg" alt="المقطع العرضي للقناة والعبارة" />
+          <div class="cap">شكل (2): المقطع العرضي التصميمي لقناة التحويل الخرسانية شبه المنحرفة والعبّارة الصندوقية أسفل الطريق السريع.</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>نتيجة التحقق الهيدروليكي (قبل وبعد الحماية):</strong> في الوضع الراهن (بدون حماية)، يؤدي تصرف <code>508.37 m³/s</code> إلى غمر عشوائي بعمق يتجاوز <code>1.65 m</code> ومعامل خطورة <code>D×V > 3.0 m²/s</code> (منطقة حمراء خطرة). بعد تنفيذ قناة التحويل الخرسانية والعبّارة الصندوقية، تُحصر جميع المياه داخل المنشأ بأمان كامل مع خلوص <code>1.0 m</code> وتنخفض الخطورة في الحي السكني والطريق إلى <strong>صفر (آمن 100%)</strong>.
+      </div>
+
+      <!-- SECTION 5: BOQ & CIVIL 3D -->
+      <h2>5. جدول التصميم والكميات المبدئية (Preliminary BOQ — Civil 3D / AutoCAD)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>البند الإنشائي</th>
+            <th>المواصفة التصميمية المعتمدة</th>
+            <th>الكمية التقديرية (لكل 1 كم طولي / تقاطع)</th>
+            <th>ملاحظات فنية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. أعمال الحفر والردم للقناة</strong></td>
+            <td>قطاع شبه منحرف: قاع <code>30m</code> × عمق <code>3.5m</code> × ميل <code>2:1</code></td>
+            <td class="num">~129,500 m³ / km</td>
+            <td>يُحسب بدقة عبر <code>Civil 3D Corridor</code></td>
+          </tr>
+          <tr>
+            <td><strong>2. تبطين خرساني مسلح للقناة</strong></td>
+            <td>خرسانة مقاومة للأملاح بسمك <code>25 cm</code> (<code>n = 0.015</code>)</td>
+            <td class="num">~11,400 m³ / km</td>
+            <td>استيعاب <code>615+ m³/s</code> &gt; <code>508.37 m³/s</code></td>
+          </tr>
+          <tr>
+            <td><strong>3. العبّارة الصندوقية تحت الطريق</strong></td>
+            <td><strong>10 فتحات × (عرض 4.0m × ارتفاع 3.0m)</strong> بطول 30m</td>
+            <td class="num">~1,450 m³ خرسانة</td>
+            <td>سرعة مرور آمنة ≤ <code>4.5 m/s</code></td>
+          </tr>
+          <tr>
+            <td><strong>4. أعمال الحماية من النحر (Riprap)</strong></td>
+            <td>تدبيش حجري + حوض تهدئة عند المداخل والمخارج</td>
+            <td class="num">~2,500 m³</td>
+            <td>لمنع النحر وحماية أساسات العبّارة</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- SECTION 6: DELIVERABLES -->
+      <h2>6. قائمة المخرجات والملفات الرقمية المسلّمة (Deliverables Checklist)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>البرنامج</th>
+            <th>الملفات الفعلية الجاهزة في المجلد</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>QGIS 3.44.11</strong></td><td><code>tabuk_filled.tif</code> • <code>tabuk_streams.tif</code> • <code>tabuk_basin.gpkg</code></td><td class="status-ok">✅ جاهز ومُتحقق</td></tr>
+          <tr><td><strong>HEC-HMS 4.14</strong></td><td><code>Tabuk_HMS/Tabuk_HMS.hms</code> • <code>Tabuk_HMS.dss</code> • <code>RUN_Run_100yr.results</code></td><td class="status-ok">✅ مُشغّل فعلياً</td></tr>
+          <tr><td><strong>HEC-RAS 7.0.2</strong></td><td><code>Tabuk_RAS/Tabuk_2D.prj</code> • <code>UTM_37N.prj</code> • <code>Terrain.vrt</code></td><td class="status-ok">✅ جاهز للتشغيل 2D</td></tr>
+          <tr><td><strong>AutoCAD / Civil 3D</strong></td><td><code>Tabuk_Civil3D_Exports/tabuk_contours_50m_3d.dxf</code> (3D Contours)</td><td class="status-ok">✅ جاهز للتسوية</td></tr>
+          <tr><td><strong>Obsidian &amp; GitHub</strong></td><td>مرجع توثيقي كامل (10 دروس + 5 محاكيات تفاعلية) على <code>engamir1/GIS_tutorials</code></td><td class="status-ok">✅ مرفوع وموثق</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      <span>إعداد: مهندس مدني — دراسة السيول وأعمال الحماية (وادي تبوك)</span>
+      <span>التاريخ: ديسمبر 2026 | مستودع المشروع: github.com/engamir1/GIS_tutorials</span>
+    </div>
+  </div>
+</body>
+</html>

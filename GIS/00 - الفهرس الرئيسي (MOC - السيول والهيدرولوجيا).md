@@ -51,6 +51,7 @@ flowchart LR
 - ⏱️ [الرسم المتحرك لزمن التركيز Tc وزمن التأخير Tlag](file:///d:/dev/GIS/interactive_charts/tlag_animation.html)
 - 🛡️ [مصمّم القنوات الخرسانية والعبّارات الصندوقية](file:///d:/dev/GIS/interactive_charts/flood_protection_designer.html)
 - 🎓 [محاكي المقارنة: قبل وبعد الحماية (وادي تبوك)](file:///d:/dev/GIS/interactive_charts/before_after_protection.html)
+- 📑 **[التقرير الهندسي الشامل للعرض على المكاتب الاستشارية (جاهز للطباعة PDF)](file:///d:/dev/GIS/Tabuk_Flood_Consulting_Report.html)**
 
 ---
 
