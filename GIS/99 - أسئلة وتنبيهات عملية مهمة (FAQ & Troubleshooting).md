@@ -114,3 +114,13 @@ tags:
   2. **المحاكيات التفاعلية (`HTML + JS`):** تُحفظ في `d:\dev\GIS\interactive_charts\` (تفتح في المتصفح بنقرة واحدة)، **ولعرضها مباشرة داخل نافذة Obsidian نفسه:**
      - افتح `Settings (⚙️) → Community plugins → Browse` ← ثبّت وفعّل الإضافة المجانية **`HTML Reader`**.
      - تم نسخ جميع المحاكيات الـ 5 داخل مجلد `D:\dev\GIS\GIS\charts\` لتفتح وتعمل تفاعلياً داخل Obsidian فور تفعيل الإضافة!
+
+---
+
+## 13. لماذا ظهرت رسالة `Invalid Data Source: ...dem_30m.tif is not a valid or recognized data source`؟
+- **السبب:** محاولة فتح ملف شبكي (**`Raster`** مثل `.tif`) من داخل نافذة **`Add Vector Layer`** (المخصصة للملفات المتجهة مثل `.shp` و `.gpkg` فقط). الملف نفسه سليم تماماً!
+- **الحل (بإحدى طريقتين):**
+  1. **الطريقة القياسية:**
+     - لطبقتي `basin_boundary.shp` و `wadi_lines.shp` ← `Layer → Add Layer → Add Vector Layer...`
+     - لطبقة `dem_30m.tif` ← `Layer → Add Layer → Add Raster Layer...`
+  2. **الطريقة الأسرع:** اسحب الملفات الثلاثة معاً (`Drag & Drop`) من مجلد `Basin_Study_Start` وأفلتها مباشرة داخل نافذة `QGIS`، وسيتعرف البرنامج تلقائياً على كل طبقة حسب نوعها (`Raster` أو `Vector`).
